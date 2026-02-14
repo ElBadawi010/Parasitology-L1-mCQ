@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Parasitology Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Medical Exam</h3>
+        <p>30 Hard MCQs | Clinical Cases Included</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // AI INSTRUCTIONS: FILL THIS ARRAY WITH 30 QUESTIONS
+    // Explanation MUST be in Egyptian Arabic + English Terms + [Page No]
+    // ==========================================
+    const quizTitle = "Introduction to Medical Parasitology";
+
+    const mcqQuestions = [
+        {
+            question: "A patient presents with fever, jaundice, and right upper quadrant pain. History reveals he is a cattle farmer. The suspected parasite causes these symptoms primarily through mechanical obstruction and secretion of:",
+            options: ["Proteolytic enzymes only", "Proline amino acid and toxins", "Hemolysins", "Neurotoxins"],
+            correct: 1,
+            explanation: "بص يا دكتور، الحالة دي ماشية مع Fasciola hepatica، والـ symptoms دي بتحصل بسبب الـ mechanical obstruction والـ toxins اللي بتفرزها الدودة، وتحديداً الـ Proline amino acid هو اللي بيعمل المشاكل دي. [Page: 7]"
+        },
+        {
+            question: "Which of the following definitions best describes a 'Definitive host'?",
+            options: ["The host harboring the asexual stage", "The host harboring the sexual (adult mature) stage", "An animal reservoir other than humans", "An arthropod that transmits the parasite"],
+            correct: 1,
+            explanation: "الـ Definitive host هو العائل النهائي اللي بيشيل الـ Sexual stage (Adult mature)، لكن الـ Intermediate هو اللي فيه الـ Asexual stage. [Page: 2]"
+        },
+        {
+            question: "In the classification of symbiotic relationships, 'Commensalism' is defined as:",
+            options: ["Both organisms benefit", "One organism benefits and the other is harmed", "One organism benefits and the other is unaffected", "Permanent association where neither can exist independently"],
+            correct: 2,
+            explanation: "في الـ Commensalism، واحد بيستفيد (زي الابن) والتاني مش بيتأثر (زي الأب)، يعني unaffected. أما لو الاتنين استفادوا يبقى Mutualism. [Page: 3]"
+        },
+        {
+            question: "An immunocompromised patient (AIDS) develops a severe fulminating disease from a parasite that usually causes mild symptoms in healthy individuals. This parasite is classified as:",
+            options: ["Facultative parasite", "Accidental parasite", "Opportunistic parasite", "Coprozoic parasite"],
+            correct: 2,
+            explanation: "ده تعريف الـ Opportunistic parasite، بينتهز فرصة إن المناعة واقعة (زي الـ AIDS) ويعمل Aggressive disease. [Page: 4]"
+        },
+        {
+            question: "Which of the following represents a 'Zoonotic' infection?",
+            options: ["Infection transmitted from man to man", "Infection transmitted between animals and man", "Infection caused by a free-living organism", "Infection resulting from an artifact"],
+            correct: 1,
+            explanation: "الـ Zoonosis هي الأمراض اللي بتتنقل بين الـ Animals والـ Man، وبيبقى فيها Reservoir host حيواني. [Page: 2]"
+        },
+        {
+            question: "When the infective stage of a parasite is identical to its diagnostic stage, the patient is at high risk of:",
+            options: ["Zoonosis", "Autoinfection", "Vector-borne transmission", "Dead-end infection"],
+            correct: 1,
+            explanation: "دي نقطة خطيرة جداً ومهمة في الشفوي! لما الـ Infective stage تبقى هي نفسها الـ Diagnostic stage، ده بيعمل Autoinfection (عدوى ذاتية). [Page: 7]"
+        },
+        {
+            question: "Which of the following parasites is transmitted via the inhalation route?",
+            options: ["Ascaris", "Pneumocystis carinii", "Toxoplasma", "Heterophyes"],
+            correct: 1,
+            explanation: "الـ Pneumocystis carinii بتتنقل عن طريق الـ Air (Inhalation)، لكن الـ Ascaris عن طريق الأكل (Oral). [Page: 4]"
+        },
+        {
+            question: "A child presents with irritability, anxiety, and insomnia. This clinical picture is most characteristically associated with the nervous effect of:",
+            options: ["Schistosoma", "Ascaris", "Oxyuris (Enterobius)", "Fasciola"],
+            correct: 2,
+            explanation: "الـ Oxyuris مشهورة إنها بتعمل Irritability و Anxiety وتأثير عصبي، خصوصاً في الأطفال. [Page: 4]"
+        },
+        {
+            question: "Regarding parasite nomenclature, which of the following is written correctly?",
+            options: ["fasciola Hepatica", "Fasciola Hepatica", "Fasciola hepatica", "fasciola hepatica"],
+            correct: 2,
+            explanation: "الاسم العلمي لازم يتكتب كدة: الـ Genus يبدأ بحرف Capital (Fasciola) والـ Species كله Small (hepatica). [Page: 5]"
+        },
+        {
+            question: "The habitat of Fasciola hepatica in the human body is:",
+            options: ["Small intestine", "Large intestine", "Lung tissue", "Large hepatic biliary ducts"],
+            correct: 3,
+            explanation: "الـ Fasciola بتعيش في الـ Liver وتحديداً في الـ Large hepatic biliary ducts، وده الـ Habitat النهائي بتاعها. [Page: 6]"
+        },
+        {
+            question: "Which of the following is considered a 'Mechanical' effect of a parasite on the host?",
+            options: ["Collagen deposition", "Toxin secretion", "Obstruction by Ascaris", "Anemia due to feeding"],
+            correct: 2,
+            explanation: "الـ Ascaris لما بتتجمع بتعمل Obstruction، وده تأثير ميكانيكي (Mechanical effect) مباشر. [Page: 4]"
+        },
+        {
+            question: "The term 'Endemicity' refers to:",
+            options: ["A fulminating outbreak from a new parasite", "A steady moderate level of infection in a population with some resistance", "Infection in a single individual", "Global spread of a disease"],
+            correct: 1,
+            explanation: "الـ Endemicity يعني المرض موجود بصفة مستمرة (Steady level) والناس عندهم درجة من المقاومة (Resistance)، عكس الـ Epidemicity. [Page: 4]"
+        },
+        {
+            question: "In the context of laboratory diagnosis, 'Xenodiagnosis' is classified under:",
+            options: ["Direct laboratory diagnosis", "Immunodiagnosis", "Specific diagnostic tests", "Biochemical tests"],
+            correct: 2,
+            explanation: "الـ Xenodiagnosis ده بيعتبر من الـ Specific diagnostic tests زي اختبارات الجلد (Intradermal tests). [Page: 9]"
+        },
+        {
+            question: "A patient complaining of dysentery (stool with blood and mucus) is likely suffering from a parasite inhabiting the:",
+            options: ["Upper GIT (Small intestine)", "Lower GIT (Large intestine)", "Biliary tract", "Urinary tract"],
+            correct: 1,
+            explanation: "طالما فيه Dysentery (دم ومخاط وتعنية)، يبقى الإصابة في الـ Lower GIT (Large intestine)، لأن الـ Small intestine بتعمل Diarrhea بس. [Page: 10]"
+        },
+        {
+            question: "Which of the following symptoms suggests a parasitic infection affecting the lungs?",
+            options: ["Hematuria", "Hemoptysis", "Hematemesis", "Melena"],
+            correct: 1,
+            explanation: "الـ Hemoptysis (كحة بدم) دي من أعراض الـ Lung symptomatology، مع الـ Cough والـ Dyspnea. [Page: 10]"
+        },
+        {
+            question: "Severe anemia caused by Vitamin B12 deficiency due to parasitic infection can lead to:",
+            options: ["Renal colic", "Nervous manifestations", "Liver cirrhosis", "Rectal prolapse"],
+            correct: 1,
+            explanation: "أنيميا نقص فيتامين B12 لما بتبقى severe بتعمل Nervous manifestations بالإضافة لمشاكل القلب. [Page: 10]"
+        },
+        {
+            question: "Projectile vomiting and impaired vision are signs of:",
+            options: ["Upper GIT infection", "Increased intracranial tension", "Severe anemia", "Liver failure"],
+            correct: 1,
+            explanation: "الـ Projectile vomiting والـ Impaired vision دي علامات ارتفاع ضغط المخ (Increased intracranial tension). [Page: 10]"
+        },
+        {
+            question: "Ectopic manifestations occur when:",
+            options: ["The parasite stays in its natural habitat", "The parasite reaches an organ other than its normal habitat", "The parasite is expelled in stool", "The parasite causes immediate acute symptoms"],
+            correct: 1,
+            explanation: "الـ Ectopic manifestations بتحصل لما الطفيل يوصل لأي عضو غير الـ Habitat الطبيعي بتاعه، ودي بتعتبر من المضاعفات الخطيرة. [Page: 8]"
+        },
+        {
+            question: "Which of the following is transmitted through sexual contact?",
+            options: ["Toxoplasma", "Trichomonas vaginalis", "Ascaris", "Heterophyes"],
+            correct: 1,
+            explanation: "الـ Trichomonas vaginalis هي المثال اللي عندك في المنهج للعدوى عن طريق الـ Sexual contact. [Page: 5]"
+        },
+        {
+            question: "The diagnostic stage is best defined as:",
+            options: ["The stage that enters the human body", "The stage that leaves the human body and can be detected", "The stage found in the intermediate host", "The stage causing pathology inside the tissue"],
+            correct: 1,
+            explanation: "الـ Diagnostic stage هي الطور اللي بيخرج من الجسم (في الـ Stool, Urine, etc) وبنقدر نشخص بيه الحالة. [Page: 2]"
+        },
+        {
+            question: "Prevention of parasitic infections by 'Mass treatment' targets:",
+            options: ["Only severe hospital cases", "Infected cases and animals in the community", "The vector population only", "The intermediate hosts only"],
+            correct: 1,
+            explanation: "الـ Mass treatment يعني بنعالج كل الحالات المصابة والحيوانات (Reservoirs) عشان نوقف دايرة العدوى. [Page: 9]"
+        },
+        {
+            question: "A 'Pseudo-parasite' refers to:",
+            options: ["A facultative parasite", "An artifact mistaken for a parasite (e.g., undigested food)", "A parasite passing through without infection", "A free-living organism"],
+            correct: 1,
+            explanation: "الـ Pseudo-parasite ده مش طفيل حقيقي، ده بيبقى Artifact زي ألياف أو أكل غير مهضوم وبيتشخص غلط على إنه طفيل. [Page: 4]"
+        },
+        {
+            question: "Renal colic and hematuria are specific symptomatology for parasites affecting the:",
+            options: ["Liver", "Lung", "Kidney", "Heart"],
+            correct: 2,
+            explanation: "المغص الكلوي (Renal colic) ووجود دم في البول (Hematuria) دي أعراض إصابة الـ Kidney. [Page: 10]"
+        },
+        {
+            question: "In the life cycle of parasites, the 'Intermediate host' harbors:",
+            options: ["The adult mature parasite", "The sexual stage", "The asexual (immature) stage", "No parasite stages"],
+            correct: 2,
+            explanation: "الـ Intermediate host هو اللي بيستضيف الطور غير الناضج (Immature) أو اللي بيحصل فيه تكاثر لا جنسي (Asexual). [Page: 2]"
+        },
+        {
+            question: "Which of the following is a method of 'Indirect laboratory diagnosis' (Immunodiagnosis)?",
+            options: ["Stool analysis", "ELISA", "Urine analysis", "Biopsy examination"],
+            correct: 1,
+            explanation: "الـ ELISA بتعتبر Indirect diagnosis لأننا بندور على الـ Antibodies أو الـ Antigens مش بنشوف الدودة نفسها. [Page: 8]"
+        },
+        {
+            question: "Congenital transmission is the mode of infection for:",
+            options: ["Ascaris", "Toxoplasmosis", "Schistosomiasis", "Taenia"],
+            correct: 1,
+            explanation: "الـ Toxoplasmosis بتتنقل Congenital من الأم للجنين، ودي خطورتها. [Page: 5]"
+        },
+        {
+            question: "The 'Vector' is defined as:",
+            options: ["An animal reservoir", "A definitive host", "An arthropod that transmits parasites to another host", "A dead-end host"],
+            correct: 2,
+            explanation: "الـ Vector هو الحشرة (Arthropod) اللي بتنقل الطفيل للإنسان أو الحيوان. [Page: 2]"
+        },
+        {
+            question: "Prophylaxis with DEC is used for the prevention of:",
+            options: ["Malaria", "Filariasis", "Fascioliasis", "Ascariasis"],
+            correct: 1,
+            explanation: "الـ DEC بيستخدم كـ Prophylaxis (وقاية) وعلاج لمرض الـ Filariasis. [Page: 9]"
+        },
+        {
+            question: "Which of the following causes 'Dysentery'?",
+            options: ["Parasites of the Upper GIT", "Parasites of the Lower GIT (Large intestine)", "Parasites of the Blood", "Ectoparasites"],
+            correct: 1,
+            explanation: "الـ Dysentery علامة مميزة لطفيليات الأمعاء الغليظة (Lower GIT/Large Intestine). [Page: 10]"
+        },
+        {
+            question: "A 'Spurious parasite' (Coprozoic) is one that:",
+            options: ["Passes through the alimentary tract without affecting man", "Lives in the blood", "Causes severe pathology", "Requires a vector"],
+            correct: 0,
+            explanation: "الـ Spurious parasite ده بيعدي في الجهاز الهضمي وينزل من غير ما يعمل أي عدوى أو ضرر للإنسان، لأنه أصلاً مش طفيل بشري. [Page: 3]"
+        }
+    ];
+    // ==========================================
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; // Increased time for Hard questions
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
